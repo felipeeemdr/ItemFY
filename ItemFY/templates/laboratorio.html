@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block body_class %}interface-lab-page{% endblock %}
+{% block body %}
+<header class="site-header lab-header">
+  <a class="brand" href="{{ url_for('index') }}"><img class="brand-logo" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><span>ItemFY</span></a>
+  <a class="button button-secondary" href="{{ url_for('index') }}"><i data-lucide="arrow-left"></i> Voltar ao início</a>
+</header>
+<main class="interface-lab-main">
+  <div class="lab-heading" data-reveal>
+    <span class="section-kicker">AMBIENTE LOCAL DE TESTE</span>
+    <h1>Laboratório de interfaces.</h1>
+    <p>Entre com uma das contas de demonstração para experimentar cada experiência real. Este espaço não cria itens, correspondências, conversas ou entregas fictícias.</p>
+  </div>
+  <div class="lab-role-list">
+    <article class="lab-role" data-reveal>
+      <div class="lab-role-icon"><i data-lucide="user-round"></i></div>
+      <div><span>01 / PESSOA</span><h2>Quem perdeu um objeto</h2><p>Painel, registros de itens, correspondências, chat e escolha de devolução.</p><small>usuario@itemfy.test</small></div>
+      <a class="button button-primary" href="{{ url_for('login') }}">Entrar <i data-lucide="arrow-up-right"></i></a>
+    </article>
+    <article class="lab-role" data-reveal>
+      <div class="lab-role-icon"><i data-lucide="store"></i></div>
+      <div><span>02 / EMPRESA</span><h2>Quem encontrou um objeto</h2><p>Cadastro de achados, correspondências, comunicação e confirmação da devolução.</p><small>empresa@itemfy.test</small></div>
+      <a class="button button-primary" href="{{ url_for('login') }}">Entrar <i data-lucide="arrow-up-right"></i></a>
+    </article>
+    <article class="lab-role lab-role-courier" data-reveal>
+      <div class="lab-role-icon"><i data-lucide="bike"></i></div>
+      <div><span>03 / ENTREGADOR</span><h2>Central de entregas</h2><p>Expediente, ofertas disponíveis, aceite, coleta, rota e confirmação por código.</p><small>entregador@itemfy.test</small></div>
+      <a class="button button-primary" href="{{ url_for('login') }}">Testar entregador <i data-lucide="arrow-up-right"></i></a>
+    </article>
+  </div>
+  <aside class="lab-note" data-reveal><i data-lucide="info"></i><p>Use a senha compartilhada indicada no README. A conta de entregador começa com o expediente desligado. Ative-o para receber ofertas. As contas são exclusivas para teste local.</p></aside>
+</main>
+{% endblock %}

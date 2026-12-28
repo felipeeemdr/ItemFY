@@ -1,0 +1,84 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Acompanhar devolução — ItemFY' %}
+{% set section_title = 'Devolução' %}
+{% block app_content %}
+<div class="page-heading-row">
+  <div><h1>{{ 'Retirada agendada' if devol.MODO == 'RETIRADA' else 'Entrega do item' }}</h1><p>{{ devol.ITEM_NOME }}</p></div>
+  <span class="delivery-status status-{{ devol.STATUS|lower }}" data-delivery-status>{{ devol.STATUS|replace('_',' ')|title }}</span>
+</div>
+<div class="delivery-detail-grid">
+  <section class="settings-card delivery-main-card">
+    <div class="delivery-route-row">
+      <span class="route-node"><i data-lucide="package-check"></i></span>
+      <div><small>{{ 'RETIRADA' if devol.MODO == 'RETIRADA' else 'COLETA' }}</small><strong>{{ devol.LOCAL_COLETA }}</strong>{% if devol.REFERENCIA_COLETA %}<span class="address-reference">{{ devol.REFERENCIA_COLETA }}</span>{% endif %}</div>
+    </div>
+    {% if devol.LAT_COLETA is not none and devol.LON_COLETA is not none %}
+      <a class="delivery-map-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ devol.LAT_COLETA }}&mlon={{ devol.LON_COLETA }}#map=17/{{ devol.LAT_COLETA }}/{{ devol.LON_COLETA }}"><i data-lucide="map"></i> Ver local no mapa</a>
+    {% endif %}
+    {% if devol.MODO == 'ENTREGA' %}
+      <div class="delivery-route-line"></div>
+      <div class="delivery-route-row"><span class="route-node route-destination"><i data-lucide="map-pin"></i></span><div><small>DESTINO</small><strong>{{ devol.LOCAL_DESTINO }}</strong>{% if devol.REFERENCIA_DESTINO %}<span class="address-reference">{{ devol.REFERENCIA_DESTINO }}</span>{% endif %}</div></div>
+      <a class="delivery-map-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ devol.LAT_DESTINO }}&mlon={{ devol.LON_DESTINO }}#map=17/{{ devol.LAT_DESTINO }}/{{ devol.LON_DESTINO }}"><i data-lucide="map"></i> Ver destino no mapa</a>
+      <div class="fare-card">
+        <div class="fare-total"><span>Valor confirmado</span><strong>R$ {{ '%.2f'|format(devol.VALOR_TOTAL or 0) }}</strong></div>
+        <div class="fare-breakdown">
+          <div><span>Distância estimada</span><strong>{{ '%.1f'|format(devol.DISTANCIA_KM or 0) }} km</strong></div>
+          <div><span>Forma de pagamento</span><strong>{{ payment_label }}</strong></div>
+          <div><span>Entregador</span><strong>R$ {{ '%.2f'|format(devol.VALOR_ENTREGADOR or 0) }}</strong></div>
+          <div><span>Operação</span><strong>R$ {{ '%.2f'|format(devol.TAXA_OPERACAO or 0) }}</strong></div>
+        </div>
+        <small class="estimate-disclaimer">{{ quote.observacao if quote else 'Estimativa registrada no pedido.' }}</small>
+      </div>
+    {% else %}
+      <div class="delivery-schedule"><i data-lucide="calendar-clock"></i><strong>{{ devol.DATA_RETIRADA }} · {{ devol.HORA_RETIRADA }}</strong></div>
+    {% endif %}
+
+    {% if devol.MODO == 'RETIRADA' and is_owner and pickup_pin %}
+      <div class="pin-card"><span>Código da retirada</span><strong>{{ pickup_pin }}</strong><small>Mostre o código à empresa quando estiver com o item.</small></div>
+    {% endif %}
+    {% if devol.MODO == 'ENTREGA' and is_company and collect_pin %}
+      <div class="pin-card"><span>Código de coleta</span><strong>{{ collect_pin }}</strong><small>Informe ao entregador no momento da coleta.</small></div>
+    {% endif %}
+    {% if devol.MODO == 'ENTREGA' and is_owner and delivery_pin %}
+      <div class="pin-card"><span>Código de entrega</span><strong>{{ delivery_pin }}</strong><small>Informe ao entregador somente quando o item chegar ao destino.</small></div>
+    {% endif %}
+    {% if devol.MODO == 'RETIRADA' and devol.STATUS == 'AGENDADA' and is_company %}
+      <form class="inline-code-form" method="post" action="{{ url_for('finish_pickup', devolution_id=devol.ID_DEVOLUCAO) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="field"><label for="codigo-retirada">Código informado pela pessoa</label><input id="codigo-retirada" name="codigo" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div><button class="button button-primary">Validar e encerrar <i data-lucide="shield-check"></i></button></form>
+    {% endif %}
+  </section>
+
+  <aside class="settings-card delivery-side-card">
+    {% if devol.MODO == 'ENTREGA' %}
+      <div class="delivery-tracking" id="delivery-tracking" data-status-url="{{ url_for('devolution_status_api', devolution_id=devol.ID_DEVOLUCAO) }}" data-status="{{ devol.STATUS }}">
+        {% if devol.ID_ENTREGADOR %}
+          <div class="driver-found-card" data-driver-found>
+            <div class="driver-found-head">
+              {% if devol.FOTO_ENTREGADOR %}<img src="{{ url_for('static', filename=devol.FOTO_ENTREGADOR) }}" alt="Foto de {{ devol.NOME_ENTREGADOR }}">{% else %}<span class="driver-photo-placeholder"><i data-lucide="user-round"></i></span>{% endif %}
+              <div><small>ENTREGADOR A CAMINHO</small><strong>{{ devol.NOME_ENTREGADOR or 'Entregador ItemFY' }}</strong><span>{{ devol.TELEFONE_ENTREGADOR }}</span></div>
+            </div>
+            <div class="driver-vehicle-grid">
+              <div><small>MARCA</small><strong>{{ devol.ENTREGADOR_MARCA or '—' }}</strong></div>
+              <div><small>MODELO</small><strong>{{ devol.ENTREGADOR_MODELO or devol.ENTREGADOR_VEICULO or '—' }}</strong></div>
+              <div><small>COR</small><strong>{{ devol.ENTREGADOR_COR or '—' }}</strong></div>
+              <div><small>PLACA</small><strong class="driver-plate">{{ devol.ENTREGADOR_PLACA or '—' }}</strong></div>
+            </div>
+          </div>
+        {% elif devol.STATUS == 'PROCURANDO' %}
+          <div class="driver-search-card" data-driver-search>
+            <div class="driver-radar"><span></span><span></span><i data-lucide="bike"></i></div>
+            <strong>Procurando entregador</strong>
+            <span>Seu pedido está disponível para entregadores online.</span>
+            <small>Esta tela atualiza automaticamente.</small>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="delivery-side-heading"><h2>Atividade</h2><span class="live-indicator"><i></i> Atualizado</span></div>
+    <div class="delivery-timeline">{% for event in events %}<div class="delivery-event"><span class="timeline-dot"></span><div><strong>{{ event.DESCRICAO }}</strong><small>{{ event.DATA_CRIACAO }}</small></div></div>{% endfor %}</div>
+    {% if devol.STATUS in ['CONCLUIDA','ENTREGUE'] %}<div class="delivery-done"><i data-lucide="check-circle-2"></i><strong>Atendimento encerrado</strong></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='delivery-tracking.js') }}" defer></script>
+{% endblock %}

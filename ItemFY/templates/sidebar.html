@@ -1,0 +1,21 @@
+<div class="sidebar-topline">
+  <a class="brand" href="{{ url_for('dashboard') }}" aria-label="ItemFY, início"><img class="brand-logo brand-logo-light" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><img class="brand-logo brand-logo-dark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><span>ItemFY</span></a>
+  <button class="icon-button sidebar-close" type="button" aria-label="Fechar menu" data-sidebar-close-button><i data-lucide="x"></i></button>
+</div>
+<div class="sidebar-account">
+  <div class="avatar avatar-large">{% if nav_user and nav_user.FOTO_PERFIL %}<img src="{{ url_for('static', filename=nav_user.FOTO_PERFIL) }}" alt="Foto de perfil">{% else %}<i data-lucide="{{ 'building-2' if nav_user and nav_user.TIPO_USUARIO == 'EMPRESA' else 'user-round' }}"></i>{% endif %}</div>
+  <div class="sidebar-account-copy"><strong>{{ display_name or 'Minha conta' }}</strong><span>{{ 'Empresa' if nav_user and nav_user.TIPO_USUARIO == 'EMPRESA' else 'Conta pessoal' }}</span></div>
+</div>
+<nav class="side-nav" aria-label="Menu principal">
+  <a class="side-link {{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></a>
+  <a class="side-link {{ 'active' if request.endpoint in ['new_item','item_detail'] else '' }}" href="{{ url_for('new_item') }}"><i data-lucide="package-plus"></i><span>{{ 'Registrar achado' if nav_user and nav_user.TIPO_USUARIO == 'EMPRESA' else 'Registrar perda' }}</span></a>
+  <a class="side-link {{ 'active' if request.endpoint == 'matches' else '' }}" href="{{ url_for('matches') }}"><i data-lucide="git-compare-arrows"></i><span>Correspondências</span></a>
+  <a class="side-link {{ 'active' if request.endpoint in ['conversations','chat'] else '' }}" href="{{ url_for('conversations') }}"><i data-lucide="messages-square"></i><span>Conversas</span></a>
+  <a class="side-link {{ 'active' if request.endpoint == 'notifications' else '' }}" href="{{ url_for('notifications') }}"><i data-lucide="bell"></i><span>Notificações</span>{% if unread_notifications %}<b class="nav-count">{{ unread_notifications if unread_notifications < 100 else '99+' }}</b>{% endif %}</a>
+  {% if nav_courier %}<a class="side-link {{ 'active' if request.endpoint in ['courier_portal','courier_jobs'] else '' }}" href="{{ url_for('courier_portal') }}"><i data-lucide="bike"></i><span>Entregador</span></a>{% elif nav_user and nav_user.TIPO_USUARIO == 'USUARIO' %}<a class="side-link" href="{{ url_for('courier_registration') }}"><i data-lucide="bike"></i><span>Seja entregador</span></a>{% endif %}
+</nav>
+<div class="sidebar-bottom">
+  <a class="side-link {{ 'active' if request.endpoint in ['settings','security_settings'] else '' }}" href="{{ url_for('settings') }}"><i data-lucide="settings-2"></i><span>Configurações</span></a>
+  <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="side-link side-button" type="submit"><i data-lucide="log-out"></i><span>Sair</span></button></form>
+  <div class="sidebar-caption">O que foi perdido merece uma<br><em>segunda chance.</em></div>
+</div>

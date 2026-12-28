@@ -1,0 +1,30 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Visão geral — ItemFY' %}
+{% set section_title = 'Visão geral' %}
+{% block app_content %}
+<section class="welcome-row">
+  <div><h1>Olá, {{ user.NOME_EXIBICAO or user.NOME }}.</h1></div>
+  <a class="button button-primary" href="{{ url_for('new_item') }}"><i data-lucide="plus"></i>{{ 'Registrar item encontrado' if is_company else 'Registrar item perdido' }}</a>
+</section>
+<section class="stats-grid">
+  <a class="stat-card" href="{{ url_for('dashboard') }}"><span class="stat-icon orange"><i data-lucide="package"></i></span><span class="stat-label">Meus registros</span><strong>{{ item_count }}</strong><small>{{ 'Objetos encontrados' if is_company else 'Objetos perdidos' }}</small></a>
+  <a class="stat-card" href="{{ url_for('matches') }}"><span class="stat-icon green"><i data-lucide="git-compare-arrows"></i></span><span class="stat-label">Correspondências</span><strong>{{ match_count }}</strong></a>
+  <a class="stat-card" href="{{ url_for('conversations') }}"><span class="stat-icon slate"><i data-lucide="messages-square"></i></span><span class="stat-label">Conversas</span><strong>{{ conversation_count }}</strong></a>
+</section>
+<section class="content-section">
+  <div class="section-head"><div><h2>Registros recentes</h2></div><a class="text-link" href="{{ url_for('new_item') }}">Novo registro <i data-lucide="arrow-up-right"></i></a></div>
+  {% if items %}
+  <div class="record-grid">
+    {% for item in items %}
+    <a class="item-card" href="{{ url_for('item_detail', item_id=item.ID_ITEM) }}">
+      <div class="item-card-image">{% if item.FOTO %}<img src="{{ url_for('item_photo', filename=item.FOTO.split('/')[-1]) }}" alt="Foto de {{ item.NOME }}">{% else %}<i data-lucide="{{ 'package-check' if item.TIPO == 'ACHADO' else 'search' }}"></i>{% endif %}<span class="item-type {{ 'type-found' if item.TIPO == 'ACHADO' else 'type-lost' }}">{{ 'Encontrado' if item.TIPO == 'ACHADO' else 'Perdido' }}</span></div>
+      <div class="item-card-body"><div class="item-card-title"><h3>{{ item.NOME }}</h3><span class="status-pill {{ 'pill-done' if item.STATUS == 'RESOLVIDO' else '' }}">{{ 'Resolvido' if item.STATUS == 'RESOLVIDO' else 'Ativo' if item.STATUS == 'ATIVO' else 'Arquivado' }}</span></div><p>{{ item.CATEGORIA }}{% if item.COR %} · {{ item.COR }}{% endif %}</p><small><i data-lucide="map-pin"></i>{{ item.LOCAL_OCORRENCIA or 'Local não informado' }}</small></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-panel"><span class="empty-icon"><i data-lucide="package-search"></i></span><h3>Nenhum registro por aqui ainda</h3><p>Registre o objeto para começar a procurar uma correspondência.</p><a class="button button-primary" href="{{ url_for('new_item') }}"><i data-lucide="plus"></i>Criar primeiro registro</a></div>
+  {% endif %}
+</section>
+
+{% endblock %}

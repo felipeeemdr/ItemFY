@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="app-layout">
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+  <aside class="app-sidebar" id="app-sidebar" aria-hidden="true" inert>{% include 'sidebar.html' %}</aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="app-sidebar" data-sidebar-toggle><i data-lucide="menu"></i></button>
+      <div class="topbar-title">{% block top_title %}{{ section_title|default('Visão geral') }}{% endblock %}</div>
+      <div class="topbar-actions">
+        <a class="icon-button notification-button" href="{{ url_for('notifications') }}" aria-label="Notificações"><i data-lucide="bell"></i>{% if unread_notifications %}<span class="notification-dot"></span>{% endif %}</a>
+        <a class="topbar-profile" href="{{ url_for('settings') }}">
+          {% if nav_user and nav_user.FOTO_PERFIL %}<img src="{{ url_for('static', filename=nav_user.FOTO_PERFIL) }}" alt="">
+          {% else %}<span class="avatar avatar-small"><i data-lucide="user-round"></i></span>{% endif %}
+          <span>{{ display_name }}</span><i data-lucide="chevron-down"></i>
+        </a>
+      </div>
+    </header>
+    <main class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div class="toast toast-{{ category }}" role="status"><i data-lucide="{{ 'check-circle-2' if category == 'success' else 'alert-circle' }}"></i><span>{{ message }}</span></div>{% endfor %}
+      {% endwith %}
+      {% block app_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

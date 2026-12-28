@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block body_class %}public-home{% endblock %}
+{% block body %}
+<header class="site-header home-topbar" data-header>
+  <a class="brand" href="{{ url_for('index') }}" aria-label="ItemFY, página inicial">
+    <img class="brand-logo brand-logo-light" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt="">
+    <img class="brand-logo brand-logo-dark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt="">
+    <span>ItemFY</span>
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <a class="home-nav-link" href="#como-funciona">Como funciona</a>
+    <a class="home-nav-link" href="#para-quem">Para quem</a>
+    <a class="home-nav-link" href="#privacidade">Privacidade</a>
+    <a class="button button-secondary" href="{{ url_for('dashboard') if logged_in else url_for('login') }}">{{ 'Meu painel' if logged_in else 'Entrar' }}</a>
+    {% if not logged_in %}<a class="button button-primary magnetic" data-ripple href="{{ url_for('register_choice') }}">Criar conta <i data-lucide="arrow-up-right"></i></a>{% endif %}
+  </nav>
+  <details class="home-mobile-menu">
+    <summary aria-label="Abrir navegação"><i data-lucide="menu"></i><span>Menu</span></summary>
+    <div class="home-mobile-panel">
+      <a href="#como-funciona"><i data-lucide="route"></i> Como funciona</a>
+      <a href="#para-quem"><i data-lucide="users"></i> Para quem</a>
+      <a href="#privacidade"><i data-lucide="shield-check"></i> Privacidade</a>
+      <a href="{{ url_for('dashboard') if logged_in else url_for('login') }}"><i data-lucide="user-round"></i> {{ 'Meu painel' if logged_in else 'Entrar' }}</a>
+      {% if not logged_in %}<a class="home-mobile-primary" href="{{ url_for('register_choice') }}"><i data-lucide="user-plus"></i> Criar conta</a>{% endif %}
+    </div>
+  </details>
+</header>
+
+<main class="home-main">
+  <section class="home-hero">
+    <div class="home-copy" data-reveal="hero">
+      <div class="home-kicker"><span class="kicker-dot"></span> ACHADOS E PERDIDOS, COM UM CAMINHO DE VOLTA</div>
+      <h1>O que foi perdido merece uma <em class="marker-highlight">segunda chance.</em></h1>
+      <p>O ItemFY aproxima quem perdeu um objeto de quem o encontrou. Você registra, avalia possíveis correspondências e combina a devolução com clareza.</p>
+      <div class="home-actions">
+        <a class="button button-primary button-large magnetic" data-ripple href="{{ url_for('dashboard') if logged_in else url_for('register_choice') }}">{{ 'Abrir meu painel' if logged_in else 'Começar agora' }} <i data-lucide="arrow-up-right"></i></a>
+        <a class="button button-secondary button-large" href="#como-funciona">Conhecer o processo <i data-lucide="arrow-down"></i></a>
+      </div>
+      <div class="home-note"><i data-lucide="shield-check"></i><span>Detalhes privados continuam privados. Você decide o que compartilhar.</span></div>
+      <div class="hero-audience" aria-label="Para quem o ItemFY foi criado">
+        <span><i data-lucide="user-round"></i> Pessoas</span>
+        <span><i data-lucide="store"></i> Empresas</span>
+        <span><i data-lucide="route"></i> Devoluções</span>
+      </div>
+    </div>
+
+    <div class="home-art" data-reveal="hero-art" aria-label="Símbolo ItemFY e etapas de recuperação">
+      <div class="art-topline"><span>UMA JORNADA, TRÊS ETAPAS</span><span class="art-live"><i></i> ITEMFY</span></div>
+      <div class="art-route-line" aria-hidden="true"></div>
+      <div class="art-symbol-wrap"><img class="home-brand-mark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt="Símbolo ItemFY"></div>
+      <div class="art-route-label art-route-start"><span>01</span><strong>Registrar</strong></div>
+      <div class="art-route-label art-route-mid"><span>02</span><strong>Reconhecer</strong></div>
+      <div class="art-route-label art-route-end"><span>03</span><strong>Devolver</strong></div>
+      <div class="art-bottomline"><span>DO ENCONTRO À DEVOLUÇÃO</span><i data-lucide="move-up-right"></i></div>
+    </div>
+  </section>
+
+  <section class="home-start-strip" aria-label="Escolha por onde começar" data-reveal>
+    <div class="home-start-heading"><span class="section-kicker">COMECE PELO SEU CASO</span><h2>O que aconteceu?</h2></div>
+    <a class="home-start-choice" href="{{ url_for('register_choice') }}"><span class="start-choice-icon"><i data-lucide="search"></i></span><span><strong>Perdi um objeto</strong><small>Registre o que está procurando.</small></span><i class="start-choice-arrow" data-lucide="arrow-up-right"></i></a>
+    <a class="home-start-choice" href="{{ url_for('register_choice') }}"><span class="start-choice-icon"><i data-lucide="package-check"></i></span><span><strong>Encontrei um objeto</strong><small>Ajude a encontrar quem procura.</small></span><i class="start-choice-arrow" data-lucide="arrow-up-right"></i></a>
+  </section>
+
+  <section class="home-principles" aria-label="Princípios do ItemFY" data-reveal>
+    <div><span class="principle-index">01</span><strong>Registro claro</strong><small>Informações que ajudam a reconhecer o objeto.</small></div>
+    <div><span class="principle-index">02</span><strong>Correspondência para avaliar</strong><small>Sugestões para aproximar os dois lados.</small></div>
+    <div><span class="principle-index">03</span><strong>Devolução combinada</strong><small>Conversa e próximos passos no mesmo lugar.</small></div>
+  </section>
+
+  <section class="home-how" id="como-funciona">
+    <div class="section-intro" data-reveal>
+      <span class="section-kicker">O CAMINHO DE VOLTA</span>
+      <h2>Da primeira informação<br>ao objeto de volta.</h2>
+      <p>Um processo organizado para que cada pessoa saiba o que fazer em seguida.</p>
+    </div>
+    <div class="how-steps">
+      <article class="how-step" data-reveal>
+        <div class="how-step-head"><span>01</span><i data-lucide="clipboard-list"></i></div>
+        <h3>Conte o que aconteceu</h3>
+        <p>Registre o objeto perdido ou encontrado com descrição, local, data e características que ajudem na identificação.</p>
+        <div class="step-track"><span></span></div>
+      </article>
+      <article class="how-step" data-reveal>
+        <div class="how-step-head"><span>02</span><i data-lucide="scan-search"></i></div>
+        <h3>Avalie as correspondências</h3>
+        <p>Compare as informações sugeridas. Uma correspondência é um ponto de partida, não uma confirmação de propriedade.</p>
+        <div class="step-track"><span></span></div>
+      </article>
+      <article class="how-step" data-reveal>
+        <div class="how-step-head"><span>03</span><i data-lucide="handshake"></i></div>
+        <h3>Combine a devolução</h3>
+        <p>Converse com a outra parte e organize uma retirada ou uma entrega, quando essa opção estiver disponível.</p>
+        <div class="step-track"><span></span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="home-two-sides" id="para-quem" data-reveal>
+    <div class="two-sides-intro">
+      <span class="section-kicker">UM PONTO DE ENCONTRO</span>
+      <h2>Dois caminhos.<br>O mesmo destino.</h2>
+      <p>Uma experiência feita para quem precisa registrar uma perda e para quem quer devolver algo que encontrou.</p>
+    </div>
+    <article class="side-panel side-panel-lost">
+      <span class="side-panel-number">A / QUEM PERDEU</span>
+      <i data-lucide="search" class="side-panel-icon"></i>
+      <h3>Seu objeto pode estar mais perto do que parece.</h3>
+      <p>Descreva o que perdeu, acompanhe possíveis correspondências e use informações particulares para ajudar a confirmar a posse.</p>
+      <a href="{{ url_for('dashboard') if logged_in else url_for('register_choice') }}">{{ 'Ir para o painel' if logged_in else 'Criar acesso' }} <i data-lucide="arrow-up-right"></i></a>
+    </article>
+    <article class="side-panel side-panel-found">
+      <span class="side-panel-number">B / QUEM ENCONTROU</span>
+      <i data-lucide="package-check" class="side-panel-icon"></i>
+      <h3>Encontrou algo? Ajude a devolver.</h3>
+      <p>Empresas podem registrar objetos encontrados e facilitar o contato com quem está procurando por eles.</p>
+      <a href="{{ url_for('dashboard') if logged_in else url_for('register_choice') }}">{{ 'Ir para o painel' if logged_in else 'Criar acesso' }} <i data-lucide="arrow-up-right"></i></a>
+    </article>
+  </section>
+
+  <section class="home-privacy" id="privacidade">
+    <div class="privacy-visual" data-reveal>
+      <div class="privacy-ring privacy-ring-a"></div><div class="privacy-ring privacy-ring-b"></div>
+      <div class="privacy-lock"><i data-lucide="lock-keyhole"></i><span>PRIVADO</span></div>
+      <div class="privacy-caption"><i data-lucide="eye-off"></i> Detalhes particulares não aparecem no anúncio.</div>
+    </div>
+    <div class="privacy-copy" data-reveal>
+      <span class="section-kicker">CONFIANÇA DESDE O PRIMEIRO REGISTRO</span>
+      <h2>Nem toda informação precisa ficar à vista.</h2>
+      <p>Ao cadastrar um objeto, você pode guardar um detalhe particular para ajudar a comprovar que ele é seu. Essa informação não aparece publicamente nem participa da pontuação automática de correspondência.</p>
+      <ul class="privacy-list">
+        <li><i data-lucide="check"></i><span>Informações públicas para comparar características.</span></li>
+        <li><i data-lucide="check"></i><span>Um campo privado para sinais de propriedade.</span></li>
+        <li><i data-lucide="check"></i><span>Você escolhe o que compartilhar durante a conversa.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="home-faq" data-reveal>
+    <div class="section-intro">
+      <span class="section-kicker">ANTES DE COMEÇAR</span>
+      <h2>Perguntas que importam.</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item"><summary>Uma correspondência confirma que o objeto é meu?<i data-lucide="plus"></i></summary><div class="faq-answer"><p>Não. A correspondência é uma sugestão baseada nas informações cadastradas. Confira as características e use os detalhes privados para ajudar na confirmação.</p></div></details>
+      <details class="faq-item"><summary>Preciso publicar todos os detalhes do objeto?<i data-lucide="plus"></i></summary><div class="faq-answer"><p>Não. Você pode manter uma informação particular no registro para ajudar a comprovar a propriedade. Evite incluir senhas, códigos de acesso ou dados bancários.</p></div></details>
+      <details class="faq-item"><summary>Como a devolução é combinada?<i data-lucide="plus"></i></summary><div class="faq-answer"><p>Quando as partes reconhecem o objeto e confirmam o acordo, os próximos passos podem ser organizados por retirada ou entrega, conforme as opções disponíveis no sistema.</p></div></details>
+    </div>
+  </section>
+
+  <section class="home-final-cta" data-reveal>
+    <div class="final-cta-mark"><img src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""></div>
+    <div><span class="section-kicker">O PRÓXIMO PASSO COMEÇA AQUI</span><h2>Uma história não precisa terminar em um objeto perdido.</h2></div>
+    <a class="button button-primary button-large magnetic" data-ripple href="{{ url_for('dashboard') if logged_in else url_for('register_choice') }}">{{ 'Acessar ItemFY' if logged_in else 'Começar agora' }} <i data-lucide="arrow-up-right"></i></a>
+  </section>
+</main>
+
+<footer class="home-footer">
+  <a class="brand" href="{{ url_for('index') }}"><img class="brand-logo brand-logo-light" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><img class="brand-logo brand-logo-dark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><span>ItemFY</span></a>
+  <span>O que foi perdido merece uma segunda chance.</span>
+  <nav class="home-footer-links" aria-label="Links institucionais">
+    <a href="{{ url_for('terms_of_service') }}">Termos de Serviço</a>
+    <a href="{{ url_for('privacy_policy') }}">Privacidade</a>
+    <a href="{{ url_for('interface_lab') }}">Laboratório</a>
+  </nav>
+  <span>© {{ current_year }} ItemFY</span>
+</footer>
+{% endblock %}

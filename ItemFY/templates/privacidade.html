@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% set page_title = 'Política de Privacidade — ItemFY' %}
+{% block body_class %}legal-page{% endblock %}
+{% block body %}
+<header class="legal-topbar"><a class="brand" href="{{ url_for('index') }}"><img class="brand-logo" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><span>ItemFY</span></a><a class="button button-secondary" href="{{ url_for('register_choice') }}">Voltar ao cadastro</a></header>
+<main class="legal-main">
+  <div class="legal-heading"><span class="section-kicker">DADOS E TRANSPARÊNCIA · VERSÃO 2026-12-28-V1</span><h1>Política de Privacidade</h1><p>Quais informações o ItemFY utiliza, para que servem e como são tratadas nesta versão local.</p></div>
+  <article class="legal-content">
+    <section><h2>1. Informações tratadas</h2><p>O ItemFY pode tratar nome, CPF ou CNPJ, telefone, e-mail, endereço, dados de perfil, fotos, descrições e características de objetos, locais e datas de ocorrência, mensagens e informações necessárias à organização de retiradas ou entregas. Cadastros de entregadores também incluem dados de habilitação, motocicleta e contato de emergência.</p></section>
+    <section><h2>2. Finalidades</h2><p>As informações são utilizadas para criar e proteger contas, permitir cadastros de objetos, sugerir possíveis correspondências, viabilizar conversas, organizar devoluções, operar o fluxo de entregas e prevenir abuso ou fraude.</p></section>
+    <section><h2>3. Informações públicas e privadas</h2><p>As informações de anúncio são utilizadas para que as partes avaliem possíveis correspondências. Detalhes privados fornecidos para ajudar a comprovar propriedade não devem aparecer publicamente nem ser usados como informação aberta de comparação. Compartilhe dados de contato e endereço apenas quando forem necessários para a devolução.</p></section>
+    <section><h2>4. Preferência de e-mails</h2><p>O cadastro separa o aceite obrigatório dos termos da autorização opcional para receber novidades e comunicações do ItemFY. A escolha e o momento da autorização são registrados. A versão atual não possui um provedor de campanhas configurado; marcar a opção não significa que uma mensagem será enviada imediatamente.</p></section>
+    <section><h2>5. Armazenamento nesta versão</h2><p>Esta distribuição foi projetada para execução local com Flask e SQLite. O banco fica em <code>instance/itemfy.sqlite3</code> e os arquivos privados são armazenados em diretórios próprios da instalação. Quem administra o computador e os backups da instalação deve proteger esses arquivos e restringir o acesso ao dispositivo.</p></section>
+    <section><h2>6. Compartilhamento</h2><p>Dados podem ser exibidos às partes envolvidas quando forem necessários para avaliar uma correspondência ou combinar a devolução. Dados particulares de comprovação não devem ser incluídos em anúncios públicos. Dados de entregador e endereço da entrega são utilizados no fluxo operacional correspondente.</p></section>
+    <section><h2>7. Retenção e controle</h2><p>Os registros permanecem no banco local enquanto forem mantidos pela instalação. A versão atual não aplica uma política automática e universal de eliminação por prazo; a pessoa responsável pela instalação deve definir e executar os procedimentos de retenção e descarte adequados ao contexto de uso.</p></section>
+    <section><h2>8. Segurança</h2><p>O projeto inclui controles de sessão, proteção CSRF, armazenamento de senhas com hash e segregação de arquivos privados. Nenhuma medida elimina todos os riscos. A exposição do sistema a outros computadores ou à internet exige revisão técnica e medidas adicionais, incluindo HTTPS, controle de acesso, backups e política de retenção.</p></section>
+    <section><h2>9. Solicitações sobre dados</h2><p>Para solicitar informação, correção ou exclusão de dados em uma instalação local, procure a pessoa ou organização responsável por operar aquela instalação. A forma de atendimento e os prazos devem ser definidos pelo responsável pelo serviço.</p></section>
+    <p class="legal-note">Este texto descreve o comportamento conhecido da versão local do ItemFY. Deve ser revisado juridicamente e complementado com identificação do controlador, canal de contato e procedimentos formais antes de disponibilização pública.</p>
+  </article>
+</main>
+<footer class="legal-footer"><a href="{{ url_for('terms_of_service') }}">Termos de Serviço</a><a href="{{ url_for('index') }}">Página inicial</a></footer>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block body_class %}error-page{% endblock %}
+{% block body %}<section class="error-card"><img class="brand-logo-light" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" width="58" height="58" style="border-radius:12px" alt="ItemFY"><img class="brand-logo-dark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" width="58" height="58" style="border-radius:12px" alt=""><h1>{{ code }}</h1><p>{{ message }}</p><a class="button button-primary" href="{{ url_for('dashboard') if logged_in else url_for('index') }}">Voltar ao ItemFY</a></section>{% endblock %}

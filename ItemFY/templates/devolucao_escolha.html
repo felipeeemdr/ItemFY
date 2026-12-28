@@ -1,0 +1,63 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Escolher devolução — ItemFY' %}{% set section_title = 'Devolução' %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+{% block app_content %}
+<div class="return-flow-page">
+  <div class="return-flow-heading"><a href="{{ url_for('matches') }}" class="back-link"><i data-lucide="arrow-left"></i></a><div><h1>Como quer receber?</h1><strong class="return-item-name">{{ item_name }}</strong></div></div>
+  <ol class="ride-progress" aria-label="Etapas da devolução"><li class="is-current"><b>1</b><span>Recebimento</span></li><li><b>2</b><span>Endereços e valor</span></li><li><b>3</b><span>Entregador</span></li></ol>
+  <form id="return-flow-form" method="post" action="{{ url_for('create_devolution', match_id=match.ID_MATCH) }}" data-quote-url="{{ url_for('delivery_quote_api', match_id=match.ID_MATCH) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="return-mode-selector">
+      <label class="return-mode-option"><input type="radio" name="modo" value="RETIRADA" checked><span><i data-lucide="store"></i><strong>Retirar pessoalmente</strong><small>Combine dia e horário com a empresa.</small></span></label>
+      <label class="return-mode-option"><input type="radio" name="modo" value="ENTREGA"><span><i data-lucide="bike"></i><strong>Receber por entrega</strong><small>Solicite um entregador para levar até você.</small></span></label>
+    </div>
+    <section class="return-method-panel" data-method-panel="RETIRADA">
+      <div class="return-section-head"><i data-lucide="calendar-clock"></i><div><h2>Retirada</h2></div></div>
+      <div class="form-grid">
+        <div class="field"><label for="data_retirada">Dia *</label><input type="date" id="data_retirada" name="data_retirada" min="{{ current_date }}" required></div>
+        <div class="field"><label for="hora_retirada">Horário *</label><input type="time" id="hora_retirada" name="hora_retirada" required></div>
+      </div>
+      <div class="address-map-card" data-location-picker data-address-field="pickup-address" data-lat-field="lat_retirada" data-lon-field="lon_retirada">
+        <div class="field"><label for="pickup-address">Endereço de retirada *</label><div class="address-search-row"><input id="pickup-address" name="local_coleta" value="{{ company.ENDERECO }}" maxlength="240" autocomplete="off" required><button type="button" class="icon-button" data-map-search aria-label="Buscar endereço"><i data-lucide="search"></i></button></div></div>
+        <input type="hidden" name="lat_retirada" id="lat_retirada"><input type="hidden" name="lon_retirada" id="lon_retirada">
+        <div class="field"><label for="pickup-reference">Complemento ou referência</label><input id="pickup-reference" name="referencia_coleta" maxlength="180" placeholder="Portaria, bloco, sala..."></div>
+        <div class="map-search-results" data-map-results hidden></div><div class="address-map" data-map></div><div class="map-confirm-line"><span data-map-state>Confirme o endereço no mapa.</span><i data-lucide="map-pin-check"></i></div>
+      </div>
+      <button class="button button-primary button-full" type="submit" data-return-submit>Confirmar retirada <i data-lucide="calendar-check"></i></button>
+    </section>
+    <section class="return-method-panel" data-method-panel="ENTREGA" hidden>
+      <input type="hidden" name="confirmar_estimativa" id="confirmar-estimativa" value="0">
+      <input type="hidden" name="valor_estimado" id="valor-estimado" value="">
+      <div class="return-section-head"><i data-lucide="map-pinned"></i><div><h2>Endereços</h2></div></div>
+      <div class="address-map-card" data-location-picker data-address-field="delivery-pickup-address" data-lat-field="lat_coleta" data-lon-field="lon_coleta">
+        <div class="field"><label for="delivery-pickup-address">Local da coleta *</label><div class="address-search-row"><input id="delivery-pickup-address" name="local_coleta" value="{{ company.ENDERECO }}" maxlength="240" autocomplete="off"><button type="button" class="icon-button" data-map-search aria-label="Buscar endereço"><i data-lucide="search"></i></button></div></div>
+        <input type="hidden" name="lat_coleta" id="lat_coleta"><input type="hidden" name="lon_coleta" id="lon_coleta">
+        <div class="field"><label for="delivery-pickup-reference">Complemento ou referência</label><input id="delivery-pickup-reference" name="referencia_coleta" maxlength="180" placeholder="Portaria, bloco, sala..."></div>
+        <div class="map-search-results" data-map-results hidden></div><div class="address-map" data-map></div><div class="map-confirm-line"><span data-map-state>Marque o ponto no mapa.</span><i data-lucide="map-pin-check"></i></div>
+      </div>
+      <div class="address-map-card" data-location-picker data-address-field="delivery-destination-address" data-lat-field="lat_destino" data-lon-field="lon_destino">
+        <div class="field"><label for="delivery-destination-address">Endereço de destino *</label><div class="address-search-row"><input id="delivery-destination-address" name="local_destino" value="{{ owner.ENDERECO }}" maxlength="240" autocomplete="off"><button type="button" class="icon-button" data-map-search aria-label="Buscar endereço"><i data-lucide="search"></i></button></div></div>
+        <input type="hidden" name="lat_destino" id="lat_destino"><input type="hidden" name="lon_destino" id="lon_destino">
+        <div class="field"><label for="delivery-destination-reference">Complemento ou referência</label><input id="delivery-destination-reference" name="referencia_destino" maxlength="180" placeholder="Apartamento, portaria..."></div>
+        <div class="map-search-results" data-map-results hidden></div><div class="address-map" data-map></div><div class="map-confirm-line"><span data-map-state>Marque o ponto no mapa.</span><i data-lucide="map-pin-check"></i></div>
+      </div>
+      <div class="field payment-choice"><label for="pagamento_metodo">Forma de pagamento *</label><select id="pagamento_metodo" name="pagamento_metodo" required><option value="">Selecione</option><option value="PIX">PIX direto ao entregador</option><option value="DINHEIRO">Dinheiro na entrega</option></select><small>O ItemFY registra a opção escolhida, mas não processa pagamentos nesta versão.</small></div>
+      <div class="ride-next-note"><i data-lucide="route"></i><span>Confirme os dois pontos no mapa. Depois você verá a estimativa e poderá solicitar a busca por um entregador disponível.</span></div>
+      <button class="button button-secondary button-full" type="button" id="calculate-delivery-quote"><i data-lucide="calculator"></i> Ver estimativa da entrega</button>
+      <div class="fare-card quote-preview" id="delivery-quote-preview" hidden aria-live="polite">
+        <div class="fare-total"><span>Total da entrega</span><strong id="quote-total">R$ 0,00</strong></div>
+        <div class="fare-breakdown"><div><span>Distância estimada</span><strong id="quote-distance">0 km</strong></div><div><span>Repasse ao entregador</span><strong id="quote-courier-share">R$ 0,00</strong></div><div><span>Taxa operacional</span><strong id="quote-operation-fee">R$ 0,00</strong></div><div><span>Demanda e horário</span><strong id="quote-factors">—</strong></div></div>
+        <small class="estimate-disclaimer" id="quote-disclaimer"></small>
+        <button class="button button-primary button-full" type="submit" id="confirm-delivery-quote">Confirmar e procurar entregador <i data-lucide="arrow-right"></i></button>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="{{ url_for('static', filename='delivery-map.js') }}" defer></script>
+<script src="{{ url_for('static', filename='delivery.js') }}" defer></script>
+{% endblock %}

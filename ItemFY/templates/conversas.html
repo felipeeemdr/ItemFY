@@ -1,0 +1,11 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Conversas — ItemFY' %}
+{% set section_title = 'Conversas' %}
+{% block app_content %}
+<div class="page-heading-row"><div><h1>Conversas</h1></div></div>
+{% if conversations %}<div class="conversation-list">
+{% for c in conversations %}
+<a class="conversation-row" href="{{ url_for('chat', conversation_id=c.ID_CONVERSA) }}"><span class="conversation-avatar"><i data-lucide="{{ 'building-2' if c.ID_EMPRESA != session.get('usuario_id') else 'user-round' }}"></i></span><span class="conversation-content"><strong>{{ c.CONTRAPARTE or 'Contato ItemFY' }}</strong><small>{{ c.NOME_PERDIDO }} ↔ {{ c.NOME_ACHADO }}</small><span>{{ c.ULTIMA_MENSAGEM or 'Correspondência de ' ~ c.PONTUACAO ~ '% confirmada. Comece a conversa.' }}</span></span><span class="conversation-meta"><small>{{ c.ULTIMA_MENSAGEM_EM or '' }}</small><i data-lucide="chevron-right"></i></span></a>
+{% endfor %}</div>
+{% else %}<div class="empty-panel"><span class="empty-icon"><i data-lucide="messages-square"></i></span><h3>Nenhuma conversa liberada</h3><p>Quando uma correspondência atingir 65% de compatibilidade, a conversa aparecerá aqui.</p><a class="button button-secondary" href="{{ url_for('matches') }}">Ver correspondências</a></div>{% endif %}
+{% endblock %}

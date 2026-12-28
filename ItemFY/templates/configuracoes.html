@@ -1,0 +1,63 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Configurações — ItemFY' %}
+{% set section_title = 'Configurações' %}
+{% block app_content %}
+<div class="page-heading-row settings-heading"><div><h1>Configurações</h1></div></div>
+<form class="settings-page" action="{{ url_for('save_all_settings') }}" method="post" enctype="multipart/form-data" data-loading-form id="settings-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <section class="settings-card" id="perfil">
+    <div class="settings-card-head"><div><h2>Perfil</h2></div></div>
+    <div class="profile-editor">
+      <div class="profile-photo-preview" id="profile-photo-preview">
+        {% if user.FOTO_PERFIL %}<img src="{{ url_for('static', filename=user.FOTO_PERFIL) }}" alt="Foto de perfil atual">{% else %}<i data-lucide="{{ 'building-2' if user.TIPO_USUARIO == 'EMPRESA' else 'user-round' }}"></i>{% endif %}
+      </div>
+      <div class="profile-editor-info"><strong>Foto de perfil</strong><span>Escolha uma imagem e ajuste o enquadramento antes de salvar.</span>
+        <label class="button button-secondary button-small profile-pick-button" for="foto_perfil"><i data-lucide="image-plus"></i> Escolher e cortar foto</label>
+        <input class="visually-hidden" type="file" id="foto_perfil" name="foto_perfil" accept="image/jpeg,image/png,image/webp" data-profile-crop-select>
+        <small>JPG, PNG ou WebP · até 4 MB</small>
+      </div>
+    </div>
+    <div class="field settings-name-field"><label for="nome_exibicao">Nome de exibição</label><input id="nome_exibicao" name="nome_exibicao" value="{{ user.NOME_EXIBICAO or user.NOME }}" maxlength="60" required><small>Seu nome cadastral não é alterado.</small></div>
+  </section>
+
+  <section class="settings-card" id="aparencia">
+    <div class="settings-card-head"><div><h2>Aparência</h2></div></div>
+    <input type="hidden" name="tema" id="theme-value" value="{{ 'dark' if user.TEMA == 'dark' else 'light' }}">
+    <div class="theme-switch-row"><div class="theme-switch-copy"><strong>Tema {{ 'escuro' if user.TEMA == 'dark' else 'claro' }}</strong></div>
+      <button class="theme-switch {{ 'is-dark' if user.TEMA == 'dark' else '' }}" type="button" role="switch" aria-checked="{{ 'true' if user.TEMA == 'dark' else 'false' }}" aria-label="Alternar tema claro e escuro" data-theme-switch>
+        <span class="theme-switch-icon theme-switch-sun"><i data-lucide="sun"></i></span><span class="theme-switch-icon theme-switch-moon"><i data-lucide="moon"></i></span><span class="theme-switch-thumb"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="settings-card" id="notificacoes">
+    <div class="settings-card-head"><div><h2>Notificações</h2></div></div>
+    <label class="switch-row"><span><strong>Correspondências</strong><small>Avisar quando um registro combinar com o seu.</small></span><input type="checkbox" name="notif_match" {{ 'checked' if user.NOTIF_MATCH else '' }}></label>
+    <label class="switch-row"><span><strong>Novas mensagens</strong><small>Avisar quando alguém enviar uma mensagem.</small></span><input type="checkbox" name="notif_mensagem" {{ 'checked' if user.NOTIF_MENSAGEM else '' }}></label>
+    <label class="switch-row"><span><strong>Avisos do sistema</strong><small>Atualizações importantes da sua conta.</small></span><input type="checkbox" name="notif_sistema" {{ 'checked' if user.NOTIF_SISTEMA else '' }}></label>
+  </section>
+
+  <section class="settings-card" id="privacidade">
+    <div class="settings-card-head"><div><h2>Privacidade</h2></div></div>
+    <label class="switch-row"><span><strong>Compartilhar telefone após uma correspondência</strong><small>Permite que a outra parte veja seu telefone na conversa. Desativado por padrão.</small></span><input type="checkbox" name="compartilhar_contato" {{ 'checked' if user.COMPARTILHAR_CONTATO else '' }}></label>
+  </section>
+
+  <section class="settings-card settings-security-link">
+    <div class="settings-security-icon"><i data-lucide="shield-check"></i></div><div class="settings-security-copy"><h2>Segurança da conta</h2></div>
+    <a class="button button-secondary button-small" href="{{ url_for('security_settings') }}">Gerenciar senha <i data-lucide="arrow-up-right"></i></a>
+  </section>
+
+  <div class="settings-save-bar"><span><i data-lucide="lock-keyhole"></i> Suas alterações só serão aplicadas quando você salvar.</span><button class="button button-primary" type="submit" data-loading-label="Salvando...">Salvar alterações <i data-lucide="check"></i></button></div>
+</form>
+
+<div class="crop-modal" id="avatar-crop-modal" hidden aria-hidden="true">
+  <div class="crop-modal-backdrop" data-crop-cancel></div>
+  <section class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div class="crop-dialog-head"><div><h2 id="crop-title">Ajustar foto de perfil</h2><p>Arraste a imagem e use o controle para aproximar.</p></div><button class="icon-button" type="button" aria-label="Fechar" data-crop-cancel><i data-lucide="x"></i></button></div>
+    <div class="crop-stage" id="crop-stage"><img id="crop-source" alt="Prévia para corte"></div>
+    <label class="crop-zoom"><i data-lucide="minus"></i><input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"><i data-lucide="plus"></i></label>
+    <div class="crop-dialog-actions"><button class="button button-secondary" type="button" data-crop-cancel>Cancelar</button><button class="button button-primary" type="button" data-crop-apply>Usar esta foto</button></div>
+  </section>
+</div>
+{% endblock %}

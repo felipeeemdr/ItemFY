@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title or 'ItemFY' }}</title>
+  <meta name="description" content="{{ meta_description or 'O que foi perdido merece uma segunda chance.' }}">
+  <meta name="theme-color" content="#F3F0E8">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ItemFY — O que foi perdido merece uma segunda chance.">
+  <meta property="og:description" content="Registre objetos perdidos ou encontrados, compare possíveis correspondências e converse com segurança.">
+  <meta property="og:image" content="{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='assets/og-itemfy.png') }}">
+  <link id="itemfy-favicon" rel="icon" href="{{ url_for('static', filename='assets/favicon-light.png') }}" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='brand-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='motion-polish.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='alignment-refinement.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-theme="{{ user_theme|default('light') }}" data-effective-theme="{{ user_theme|default('light') }}" data-courier-active="{{ 'true' if nav_courier and nav_courier.EXPEDIENTE_ATIVO and nav_courier.STATUS_VERIFICACAO == 'APROVADO' else 'false' }}" class="{% block body_class %}{% endblock %}">
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+{% block body %}{% endblock %}
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+<script src="{{ url_for('static', filename='motion-polish.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

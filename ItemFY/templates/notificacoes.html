@@ -1,0 +1,12 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Notificações — ItemFY' %}
+{% set section_title = 'Notificações' %}
+{% block app_content %}
+<div class="page-heading-row"><div><h1>Notificações</h1></div>
+{% if notifications %}<form action="{{ url_for('mark_all_notifications') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-secondary button-small" type="submit"><i data-lucide="check-check"></i>Marcar todas como lidas</button></form>{% endif %}</div>
+{% if notifications %}<div class="notification-list">
+{% for n in notifications %}
+<form class="notification-row {{ 'notification-unread' if not n.LIDA else '' }}" action="{{ url_for('mark_notification', notification_id=n.ID_NOTIFICACAO) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span class="notification-icon"><i data-lucide="{{ 'git-compare-arrows' if n.TIPO == 'match' else 'message-circle' if n.TIPO == 'message' else 'bell' }}"></i></span><span class="notification-copy"><strong>{{ n.TITULO }}</strong><span>{{ n.MENSAGEM }}</span><small>{{ n.DATA_CRIACAO }}</small></span><button class="notification-open" type="submit" aria-label="Abrir notificação"><i data-lucide="arrow-up-right"></i></button></form>
+{% endfor %}</div>
+{% else %}<div class="empty-panel"><span class="empty-icon"><i data-lucide="bell-ring"></i></span><h3>Você está em dia</h3><p>Quando houver uma novidade sobre seus registros, avisaremos aqui.</p></div>{% endif %}
+{% endblock %}

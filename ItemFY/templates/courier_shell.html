@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="courier-app">
+  <header class="courier-topbar">
+    <a class="courier-brand" href="{{ url_for('courier_portal') }}"><img src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><strong>ItemFY</strong><span>ENTREGAS</span></a>
+    <div class="courier-top-actions">
+      <span class="courier-name">{{ display_name }}</span>
+      {% if nav_user and nav_user.FOTO_PERFIL %}<img class="courier-top-avatar" src="{{ url_for('static', filename=nav_user.FOTO_PERFIL) }}" alt="">{% else %}<span class="courier-top-avatar"><i data-lucide="user-round"></i></span>{% endif %}
+      <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="courier-logout" aria-label="Sair"><i data-lucide="log-out"></i></button></form>
+    </div>
+  </header>
+  <main class="courier-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="toast toast-{{ category }}" role="status"><i data-lucide="{{ 'check-circle-2' if category == 'success' else 'alert-circle' }}"></i><span>{{ message }}</span></div>{% endfor %}{% endwith %}
+    {% block courier_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='courier.js') }}" defer></script>{% endblock %}

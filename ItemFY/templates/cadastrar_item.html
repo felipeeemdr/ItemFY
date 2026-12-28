@@ -1,0 +1,29 @@
+{% extends 'app_shell.html' %}
+{% set page_title = title ~ ' — ItemFY' %}
+{% set section_title = title %}
+{% block app_content %}
+<div class="form-page-head"><a class="back-inline" href="{{ url_for('dashboard') }}"><i data-lucide="arrow-left"></i> Painel</a><h1>{{ title }}</h1></div>
+<form class="surface-form item-form" action="{{ url_for('save_item') }}" method="post" enctype="multipart/form-data" data-loading-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-section-title"><div><h2>Identificação</h2></div></div>
+  <div class="form-grid">
+    <div class="field"><label for="nome">Nome do item *</label><input id="nome" name="nome" maxlength="100" placeholder="Ex.: mochila, celular, carteira, garrafa térmica" required></div>
+    <div class="field"><label for="categoria">Categoria *</label><select id="categoria" name="categoria" required><option value="">Selecione</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="marca">Marca</label><input id="marca" name="marca" maxlength="80" placeholder="Ex.: Samsung, Nike, Apple"></div>
+    <div class="field"><label for="cor">Cor predominante</label><input id="cor" name="cor" maxlength="50" placeholder="Ex.: preto com detalhes azuis"></div>
+  </div>
+  <div class="form-section-title"><div><h2>Quando e onde</h2></div></div>
+  <div class="form-grid">
+    <div class="field"><label for="data_ocorrencia">Data aproximada *</label><input type="date" id="data_ocorrencia" name="data_ocorrencia" max="{{ current_year + 1 }}-12-31" required></div>
+    <div class="field"><label for="local_ocorrencia">Local *</label><input id="local_ocorrencia" name="local_ocorrencia" maxlength="180" placeholder="Bairro, estabelecimento ou região" required></div>
+  </div>
+  <div class="form-section-title"><div><h2>Características</h2></div></div>
+  <div class="form-grid">
+    <div class="field field-span"><label for="descricao">Descrição principal *</label><textarea id="descricao" name="descricao" rows="4" maxlength="1200" placeholder="Descreva aparência, tamanho, modelo, estado e o que aconteceu." required></textarea></div>
+    <div class="field field-span"><label for="detalhes_publicos">Outras características que podem ser comparadas</label><textarea id="detalhes_publicos" name="detalhes_publicos" rows="3" maxlength="1000" placeholder="Adesivos, capa, riscos, acessórios, inscrição visível, detalhes externos..."></textarea></div>
+    <div class="field field-span"><label for="foto">Foto do objeto</label><div class="upload-field"><input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" data-image-preview><label class="upload-preview" for="foto" data-preview-target><i data-lucide="image-plus"></i><span>Adicionar foto (JPG, PNG ou WebP, até 4 MB)</span></label></div></div>
+  </div>
+  <div class="private-detail-box"><div class="private-detail-heading"><i data-lucide="shield-check"></i><div><strong>Informação privada para comprovar propriedade</strong><span>Não aparece para a outra parte nem é usada na pontuação automática.</span></div></div><div class="field"><label for="detalhes_privados">Detalhe que só o verdadeiro dono saberia</label><textarea id="detalhes_privados" name="detalhes_privados" rows="3" maxlength="1000" placeholder="Número de série completo, conteúdo interno, marca específica em local escondido ou outro sinal que comprove a propriedade."></textarea><small>Guarde esta informação. Use-a na conversa apenas quando for necessário validar a posse. Não inclua senhas, códigos de acesso ou dados bancários.</small></div></div>
+  <div class="form-footer"><span><i data-lucide="lock-keyhole"></i> Seus dados privados ficam restritos à sua conta.</span><button class="button button-primary" type="submit" data-loading-label="Registrando...">Salvar registro <i data-lucide="arrow-right"></i></button></div>
+</form>
+{% endblock %}

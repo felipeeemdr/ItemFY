@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% set page_title = 'Cadastro de entregador — ItemFY' %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<section class="auth-aside">
+  <a class="brand" href="{{ url_for('index') }}"><img class="brand-logo brand-logo-light" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><img class="brand-logo brand-logo-dark" src="{{ url_for('static', filename='assets/itemfy-mark.svg') }}" alt=""><span>ItemFY</span></a>
+  <div class="auth-aside-copy"><h1>Cadastro de entregador.</h1></div>
+  <a class="back-link" href="{{ url_for('register_choice') }}"><i data-lucide="arrow-left"></i> Voltar</a>
+</section>
+<section class="auth-main"><div class="auth-card auth-card-wide">
+  <h2>Cadastro de entregador</h2>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <form action="{{ url_for('save_courier_registration') }}" method="post" enctype="multipart/form-data" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if not existing_account %}
+    <div class="form-grid">
+      <div class="field field-span"><label for="nome">Nome completo *</label><input id="nome" name="nome" maxlength="150" required autocomplete="name"></div>
+      <div class="field"><label for="cpf_cnpj">CPF *</label><input id="cpf_cnpj" name="cpf_cnpj" inputmode="numeric" maxlength="14" required></div>
+      <div class="field"><label for="telefone">Telefone *</label><input id="telefone" name="telefone" type="tel" maxlength="20" required></div>
+      <div class="field field-span"><label for="email">E-mail *</label><input id="email" name="email" type="email" maxlength="190" required autocomplete="email"></div>
+      <div class="field field-span"><label for="endereco">Endereço completo *</label><input id="endereco" name="endereco" maxlength="190" required></div>
+      <div class="field field-span"><label for="foto_perfil">Foto de perfil (JPG, PNG ou WebP)</label><input id="foto_perfil" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div class="field"><label for="senha">Senha *</label><input id="senha" name="senha" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></div>
+      <div class="field"><label for="confirmar_senha">Confirmar senha *</label><input id="confirmar_senha" name="confirmar_senha" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></div>
+    </div>
+    <hr class="form-divider">
+    {% else %}
+    <div class="courier-existing-account"><i data-lucide="user-check"></i><span>Os dados pessoais e a foto de perfil serão associados à sua conta atual.</span></div>
+    <div class="field"><label for="foto_perfil">Atualizar foto de perfil</label><input id="foto_perfil" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    {% endif %}
+    <div class="form-grid">
+      <div class="field"><label for="data_nascimento">Data de nascimento *</label><input type="date" id="data_nascimento" name="data_nascimento" required></div>
+      <div class="field"><label for="cnh_categoria">Categoria da CNH *</label><select id="cnh_categoria" name="cnh_categoria" required><option value="">Selecione</option><option value="A">A</option><option value="AB">AB</option></select></div>
+      <div class="field"><label for="cnh_numero">Número de registro da CNH *</label><input id="cnh_numero" name="cnh_numero" inputmode="numeric" minlength="11" maxlength="11" required></div>
+      <div class="field"><label for="cnh_validade">Validade da CNH *</label><input id="cnh_validade" name="cnh_validade" type="date" required></div>
+      <div class="field"><label for="moto_marca">Marca da moto *</label><input id="moto_marca" name="moto_marca" maxlength="60" required></div>
+      <div class="field"><label for="moto_modelo">Modelo *</label><input id="moto_modelo" name="moto_modelo" maxlength="80" required></div>
+      <div class="field"><label for="moto_cor">Cor *</label><input id="moto_cor" name="moto_cor" maxlength="40" required></div>
+      <div class="field"><label for="moto_ano">Ano *</label><input id="moto_ano" name="moto_ano" type="number" min="2000" max="{{ current_year + 1 }}" required></div>
+      <div class="field field-span"><label for="placa">Placa *</label><input id="placa" name="placa" maxlength="8" placeholder="ABC1D23" autocapitalize="characters" required></div>
+      <div class="field"><label for="contato_emergencia_nome">Contato de emergência *</label><input id="contato_emergencia_nome" name="contato_emergencia_nome" maxlength="120" required></div>
+      <div class="field"><label for="contato_emergencia_telefone">Telefone de emergência *</label><input id="contato_emergencia_telefone" name="contato_emergencia_telefone" type="tel" maxlength="20" required></div>
+    </div>
+    <div class="consent-stack" aria-label="Termos e preferências de comunicação">
+  <label class="consent-choice consent-required">
+    <input type="checkbox" name="aceite_termos" value="on" required>
+    <span><strong>Li e aceito os Termos de Serviço e a Política de Privacidade.</strong><small>Obrigatório para criar a conta. <a href="{{ url_for('terms_of_service') }}" target="_blank" rel="noopener noreferrer">Ler termos</a> · <a href="{{ url_for('privacy_policy') }}" target="_blank" rel="noopener noreferrer">Ler política</a></small></span>
+  </label>
+  <label class="consent-choice consent-optional">
+    <input type="checkbox" name="consentimento_email" value="on">
+    <span><strong>Quero receber novidades e comunicações do ItemFY por e-mail.</strong><small>Opcional. Sua escolha fica registrada separadamente do aceite dos termos. O envio depende da ativação de um serviço de e-mail.</small></span>
+  </label>
+</div>
+    <div class="courier-declarations">
+      <label><input type="checkbox" name="cnh_valida" required><span>Declaro que a CNH informada é válida e compatível com a atividade.</span></label>
+      <label><input type="checkbox" name="veiculo_regular" required><span>Declaro que a motocicleta está regularizada e em condições seguras de circulação.</span></label>
+      <label><input type="checkbox" name="termo_entregador" required><span>Confirmo que tenho 18 anos ou mais e autorizo o uso dos dados para cadastro e segurança da operação.</span></label>
+    </div>
+    <button class="button button-primary button-full" type="submit" data-loading-label="Enviando cadastro...">Enviar cadastro <i data-lucide="arrow-right"></i></button>
+  </form>
+  {% if not existing_account %}<p class="auth-switch">Já possui uma conta? <a href="{{ url_for('login') }}">Entrar</a></p>{% endif %}
+</div></section>
+{% endblock %}

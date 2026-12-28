@@ -1,0 +1,23 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Correspondências — ItemFY' %}
+{% set section_title = 'Correspondências' %}
+{% block app_content %}
+<div class="page-heading-row"><div><h1>Correspondências</h1></div><span class="result-count">{{ matches|length }} resultado(s)</span></div>
+<div class="match-method-note"><i data-lucide="info"></i><span>Pesos: categoria 25%, nome 20%, marca 10%, cor 8%, características 17%, local 12% e data 8% (normalizados pelos dados disponíveis). A partir de <strong>65%</strong>, a conversa é liberada. A pontuação não confirma a propriedade.</span></div>
+{% if matches %}
+<div class="matches-list">
+{% for m in matches %}
+  <article class="match-card">
+    <div class="match-card-top"><div><span class="match-status {{ 'match-ready' if m.CHAT_LIBERADO else 'match-suggested' }}">{{ 'Contato liberado' if m.CHAT_LIBERADO else 'Sugestão para revisar' }}</span><span class="match-date">{{ m.DATA_CRIACAO[:16] if m.DATA_CRIACAO else '' }}</span></div><div class="match-score"><strong>{{ m.PONTUACAO }}%</strong><span>compatibilidade</span></div></div>
+    <div class="score-track"><span style="width: {{ m.PONTUACAO }}%"></span></div>
+    <div class="match-pair"><div class="match-item"><small>ITEM PERDIDO</small><strong>{{ m.NOME_PERDIDO }}</strong><span>{{ m.CATEGORIA_PERDIDA }} · {{ m.LOCAL_PERDIDO }}</span></div><i class="match-arrow" data-lucide="arrow-left-right"></i><div class="match-item"><small>ITEM ENCONTRADO</small><strong>{{ m.NOME_ACHADO }}</strong><span>{{ m.CATEGORIA_ACHADA }} · {{ m.LOCAL_ACHADO }}</span></div></div>
+    {% if m.MOTIVOS_LISTA %}<div class="match-reasons">{% for reason in m.MOTIVOS_LISTA %}<span><i data-lucide="check"></i>{{ reason }}</span>{% endfor %}</div>{% endif %}
+    {% if m.CALCULO_LISTA %}<details class="match-breakdown"><summary>Ver cálculo por critério <i data-lucide="chevron-down"></i></summary><div class="breakdown-list">{% for part in m.CALCULO_LISTA %}<div class="breakdown-row"><span>{{ part.criterio }}</span><div class="breakdown-track"><i style="width:{{ part.similaridade }}%"></i></div><strong>{{ part.similaridade }}%</strong><small>peso efetivo {{ part.peso_efetivo }}%</small></div>{% endfor %}</div><p class="breakdown-footnote">A pontuação final é a média ponderada normalizada dos critérios disponíveis nos dois registros. Campos privados não entram no cálculo.</p></details>{% endif %}
+    <div class="match-card-footer"><span><i data-lucide="building-2"></i>{{ m.CONTRAPARTE }}</span>{% if m.CHAT_LIBERADO %}<a class="button button-primary button-small" href="{{ url_for('conversations') }}">Abrir conversa <i data-lucide="message-circle"></i></a>{% else %}<span class="unlock-note"><i data-lucide="lock"></i> Chat libera em 65%</span>{% endif %}</div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-panel"><span class="empty-icon"><i data-lucide="scan-search"></i></span><h3>Nenhuma correspondência encontrada</h3><p>Quando houver registros compatíveis do outro perfil, eles aparecerão aqui automaticamente.</p><a class="button button-primary" href="{{ url_for('new_item') }}"><i data-lucide="plus"></i>Registrar item</a></div>
+{% endif %}
+{% endblock %}

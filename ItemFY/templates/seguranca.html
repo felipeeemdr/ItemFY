@@ -1,0 +1,25 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Segurança — ItemFY' %}
+{% set section_title = 'Segurança' %}
+{% block app_content %}
+<div class="form-page-head"><a class="back-inline" href="{{ url_for('settings') }}"><i data-lucide="arrow-left"></i> Configurações</a><h1>Segurança da conta</h1></div>
+<div class="security-page-card">
+  <div class="security-page-intro"><span class="security-page-icon"><i data-lucide="shield-check"></i></span><div><h2>Trocar senha</h2></div></div>
+  <form action="{{ url_for('change_password') }}" method="post" class="security-password-form" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label for="senha_atual">Senha atual</label><input type="password" name="senha_atual" id="senha_atual" autocomplete="current-password" required></div>
+    <div class="field"><label for="senha_nova">Nova senha</label><input type="password" name="senha_nova" id="senha_nova" minlength="12" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,72}" title="Use no mínimo 12 caracteres, com maiúscula, minúscula, número e símbolo." autocomplete="new-password" required data-password-input></div>
+    <ul class="password-requirements" aria-live="polite">
+      <li data-requirement="length"><i data-lucide="circle"></i> Pelo menos 12 caracteres</li>
+      <li data-requirement="upper"><i data-lucide="circle"></i> Uma letra maiúscula</li>
+      <li data-requirement="lower"><i data-lucide="circle"></i> Uma letra minúscula</li>
+      <li data-requirement="number"><i data-lucide="circle"></i> Um número</li>
+      <li data-requirement="symbol"><i data-lucide="circle"></i> Um símbolo</li>
+      <li data-requirement="different"><i data-lucide="circle"></i> Diferente da senha atual</li>
+    </ul>
+    <div class="field"><label for="senha_confirmar">Confirmar nova senha</label><input type="password" name="senha_confirmar" id="senha_confirmar" minlength="12" maxlength="72" autocomplete="new-password" required data-password-confirm></div>
+    <p class="password-match-note" data-password-match aria-live="polite"></p>
+    <div class="security-form-footer"><span><i data-lucide="lock-keyhole"></i> A senha é armazenada com hash bcrypt.</span><button class="button button-primary" type="submit" data-loading-label="Atualizando...">Atualizar senha <i data-lucide="check"></i></button></div>
+  </form>
+</div>
+{% endblock %}

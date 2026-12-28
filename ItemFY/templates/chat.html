@@ -1,0 +1,44 @@
+{% extends 'app_shell.html' %}
+{% set page_title = 'Conversa — ItemFY' %}
+{% set section_title = 'Conversa' %}
+{% block app_content %}
+<div class="chat-page-head"><a class="back-inline" href="{{ url_for('conversations') }}"><i data-lucide="arrow-left"></i> Todas as conversas</a><div class="chat-person"><span class="conversation-avatar"><i data-lucide="user-round"></i></span><div><h1>{{ conversation.CONTRAPARTE }}</h1><p>{{ conversation.NOME_PERDIDO }} · {{ conversation.PONTUACAO }}% de compatibilidade</p>{% if conversation.CONTATO_LIBERADO and conversation.TELEFONE_CONTRAPARTE %}<p class="shared-contact"><i data-lucide="phone"></i> {{ conversation.TELEFONE_CONTRAPARTE }}</p>{% endif %}</div><span class="match-status match-ready">Contato liberado</span></div></div>
+<div class="chat-agreement-bar">
+  {% if conversation.STATUS_MATCH == 'RESOLVIDO' %}<span class="agreement-status agreement-done"><i data-lucide="check-circle-2"></i> Atendimento encerrado</span>
+  {% elif conversation.CONFIRMACAO_USUARIO and conversation.CONFIRMACAO_EMPRESA %}<span class="agreement-status agreement-done"><i data-lucide="handshake"></i> Acordo confirmado</span><a class="button button-primary button-small" href="{{ url_for('devolution_options', match_id=conversation.ID_MATCH) }}">Organizar devolução <i data-lucide="arrow-right"></i></a>
+  {% else %}{% set my_confirmation = conversation.CONFIRMACAO_USUARIO if session.get('usuario_id') == conversation.ID_USUARIO else conversation.CONFIRMACAO_EMPRESA %}{% if my_confirmation %}<span class="agreement-status"><i data-lucide="clock-3"></i> Você confirmou · aguardando a outra parte</span>{% else %}<form action="{{ url_for('confirm_agreement', conversation_id=conversation.ID_CONVERSA) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-primary button-small" type="submit"><i data-lucide="check-check"></i> Confirmar acordo</button></form>{% endif %}{% endif %}
+</div>
+<div class="chat-panel chat-whatsapp">
+  <div class="message-list whatsapp-message-list" id="message-list">
+    {% for message in messages %}
+      <div class="message-line {{ 'message-own' if message.USER_ID == session.get('usuario_id') else '' }}">
+        <div class="message-bubble">
+          {% if message.USER_ID != session.get('usuario_id') %}<span class="message-author">{{ message.NOME_EXIBICAO }}</span>{% endif %}
+          {% if message.TEXTO %}<p>{{ message.TEXTO }}</p>{% endif %}
+          {% if message.ANEXO_CAMINHO %}<a class="chat-attachment" href="{{ url_for('message_attachment', conversation_id=conversation.ID_CONVERSA, message_id=message.ID_MENSAGEM) }}"><i data-lucide="{{ 'file-text' if message.ANEXO_MIME == 'application/pdf' else 'image' }}"></i><span>{{ message.ANEXO_NOME }}</span><i data-lucide="download"></i></a>{% endif %}
+          <span class="message-meta"><time>{{ message.DATA_CRIACAO[11:16] if message.DATA_CRIACAO and message.DATA_CRIACAO|length >= 16 else message.DATA_CRIACAO }}</time>{% if message.USER_ID == session.get('usuario_id') %}<i class="message-ticks {{ 'ticks-read' if message.LIDA else '' }}" data-lucide="{{ 'check-check' if message.LIDA else 'check' }}" title="{{ 'Lida' if message.LIDA else 'Enviada' }}" aria-label="{{ 'Mensagem lida' if message.LIDA else 'Mensagem enviada' }}"></i>{% endif %}</span>
+        </div>
+      </div>
+    {% endfor %}
+    {% if not messages %}<div class="chat-first-message"><i data-lucide="message-circle"></i><strong>Comece a conversa</strong></div>{% endif %}
+  </div>
+  {% if conversation.STATUS_MATCH != 'RESOLVIDO' %}<div class="quick-replies" aria-label="Atalhos de mensagem">
+    <div class="quick-replies-list">
+      {% for phrase in [
+        'Olá! Você pode me ajudar a confirmar alguns detalhes do item?',
+        'Tenho uma informação privada para confirmar que o item é meu.',
+        'Qual seria o melhor horário para conversarmos?',
+        'Podemos combinar a entrega em um local público?',
+        'Obrigado pela atenção e pela ajuda!'
+      ] %}<button type="button" class="quick-reply" data-quick-reply="{{ phrase }}">{{ ['Olá!', 'Confirmar propriedade', 'Combinar horário', 'Combinar entrega', 'Agradecer'][loop.index0] }}</button>{% endfor %}
+    </div>
+  </div>
+  <form class="chat-composer whatsapp-composer" action="{{ url_for('send_message', conversation_id=conversation.ID_CONVERSA) }}" method="post" enctype="multipart/form-data" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="visually-hidden" for="texto">Sua mensagem</label>
+    <label class="chat-attach-button" for="chat-attachment" title="Anexar arquivo"><i data-lucide="paperclip"></i></label><input class="visually-hidden" id="chat-attachment" type="file" name="anexo" accept="image/jpeg,image/png,image/webp,application/pdf"><textarea id="texto" name="texto" rows="2" maxlength="2000" placeholder="Digite uma mensagem..."></textarea>
+    <button class="button button-primary" type="submit" data-loading-label="Enviando..." aria-label="Enviar mensagem"><i data-lucide="send"></i></button>
+  </form>
+  <div class="chat-attachment-name" data-attachment-name hidden></div>{% endif %}
+</div>
+{% endblock %}

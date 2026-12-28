@@ -1,0 +1,16 @@
+{% extends 'courier_shell.html' %}
+{% set page_title = 'Entregas — ItemFY' %}
+{% block courier_content %}
+<div class="courier-welcome"><div><h1>Olá, {{ display_name.split(' ')[0] if display_name else 'entregador' }}.</h1><p>{{ profile.MOTO_MARCA or '' }} {{ profile.MOTO_MODELO or profile.VEICULO }} · {{ profile.PLACA }}</p></div><span class="courier-status-pill {{ 'is-online' if profile.EXPEDIENTE_ATIVO else 'is-offline' }}">{{ 'Em expediente' if profile.EXPEDIENTE_ATIVO else 'Fora de expediente' }}</span></div>
+{% if profile.STATUS_VERIFICACAO != 'APROVADO' %}
+<section class="courier-verification-card"><span class="courier-verification-icon"><i data-lucide="shield-check"></i></span><div><h2>Cadastro em verificação</h2><span class="courier-status-pending">{{ profile.STATUS_VERIFICACAO|title }}</span></div></section>
+{% else %}
+<section class="courier-shift-card courier-shift-simple"><div class="courier-shift-copy"><span class="shift-light {{ 'shift-online' if profile.EXPEDIENTE_ATIVO else '' }}"></span><div><strong>{{ 'Você está disponível' if profile.EXPEDIENTE_ATIVO else 'Você está offline' }}</strong><small>{{ 'Novas ofertas aparecem nesta central.' if profile.EXPEDIENTE_ATIVO else 'Ative o expediente para receber pedidos.' }}</small></div></div><form method="post" action="{{ url_for('courier_shift') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button {{ 'button-secondary' if profile.EXPEDIENTE_ATIVO else 'button-primary' }}" type="submit" data-courier-shift>{{ 'Encerrar' if profile.EXPEDIENTE_ATIVO else 'Iniciar expediente' }} <i data-lucide="{{ 'pause' if profile.EXPEDIENTE_ATIVO else 'play' }}"></i></button></form></section>
+<div class="courier-stat-row"><div><span>Ofertas</span><strong>{{ offers|length }}</strong></div><div><span>Em andamento</span><strong>{{ current|length }}</strong></div></div>
+{% if current %}<section class="courier-section"><div class="courier-section-head"><h2>Entrega atual</h2><a href="{{ url_for('courier_jobs') }}">Abrir <i data-lucide="arrow-up-right"></i></a></div><a class="courier-active-card" href="{{ url_for('courier_jobs') }}"><i data-lucide="package-check"></i><div><strong>{{ current[0].ITEM_NOME }}</strong><small>{{ current[0].STATUS|replace('_',' ')|title }}</small></div><b>R$ {{ '%.2f'|format(current[0].VALOR_ENTREGADOR or 0) }}</b></a></section>{% endif %}
+<section class="courier-section"><div class="courier-section-head"><h2>Ofertas</h2><a href="{{ url_for('courier_jobs') }}">Ver todas <i data-lucide="arrow-up-right"></i></a></div>
+{% if not profile.EXPEDIENTE_ATIVO %}<div class="courier-empty"><i data-lucide="pause-circle"></i><span>Expediente encerrado.</span></div>
+{% elif offers %}<div class="courier-offer-mini-list">{% for offer in offers[:3] %}<article><div><strong>{{ offer.ITEM_NOME }}</strong><small>{{ '%.1f'|format(offer.DISTANCIA_KM or 0) }} km estimados</small></div><b>R$ {{ '%.2f'|format(offer.VALOR_ENTREGADOR or 0) }}</b></article>{% endfor %}</div>
+{% else %}<div class="courier-empty"><i data-lucide="radar"></i><span>Sem ofertas no momento.</span></div>{% endif %}</section>
+{% endif %}
+{% endblock %}
